@@ -1,0 +1,609 @@
+
+    /* Custom handwriting & pixel fonts styling */
+    .font-cute {
+      font-family: 'ZCOOL KuaiLe', cursive, sans-serif;
+    }
+    .font-pixel {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .font-sans-inter {
+      font-family: 'Inter', sans-serif;
+    }
+    
+    /* Hide scrollbars but keep functionality */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar,
+    #phone-screen,
+    #phone-screen * {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    #phone-screen::-webkit-scrollbar,
+    #phone-screen *::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+      display: none;
+    }
+    #phone-screen * {
+      max-width: 100%;
+    }
+    @keyframes charm-swing {
+      0%, 100% { transform: rotate(9deg); }
+      50% { transform: rotate(-9deg); }
+    }
+    .phone-charm {
+      transform-origin: 50% 0;
+      animation: charm-swing 2.4s ease-in-out infinite;
+    }
+    
+    /* iOS Modal & Jiggle Effects
+       必须高于 QQ/设置/世界书全屏层(z-index:9999)，否则弹窗被挡住表现为“点击无反应” */
+    .ios-modal-overlay {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 10050 !important;
+    }
+    .ios-modal-overlay.active { opacity: 1; pointer-events: auto; }
+    #ios-toast { z-index: 10060 !important; }
+    .ios-modal-content {
+      transform: scale(0.9);
+      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      max-height: 70%;
+      overflow-y: auto;
+      border-radius: 12px;
+      box-sizing: border-box;
+    }
+    .ios-modal-overlay.active .ios-modal-content { transform: scale(1); }
+    #ios-modal-body { max-height: 100%; }
+    .ios-toast { opacity: 0; transform: translateY(-20px); transition: all 0.3s ease; }
+    .ios-toast.active { opacity: 1; transform: translateY(0); }
+    
+    @keyframes jiggle {
+      0% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+      100% { transform: rotate(-2deg); }
+    }
+    .jiggling .app-icon-wrapper { animation: jiggle 0.3s infinite; }
+    .jiggling { cursor: grab !important; }
+
+    /* 主页图标：绝不溢出白底容器 */
+    .app-icon-wrapper {
+      overflow: hidden;
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
+    .app-icon-wrapper > span.app-icon-text {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      line-height: 1;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: clip;
+      user-select: none;
+    }
+    .app-icon-wrapper > img.app-icon-img,
+    .app-icon-wrapper > svg {
+      width: 18px !important;
+      height: 18px !important;
+      max-width: 70%;
+      max-height: 70%;
+      object-fit: contain;
+    }
+    .app-icon-wrapper > i[data-lucide] {
+      width: 18px !important;
+      height: 18px !important;
+    }
+
+    /* 主页整体略缩小，更精致（约 0.88） */
+    #view-homescreen-inner {
+      transform: scale(0.88);
+      transform-origin: top center;
+      width: 113.636%; /* 1/0.88，抵消缩放后的水平收缩 */
+      margin-left: -6.818%;
+    }
+
+    /* 屏幕根容器：强制撑满外壳可视区，壁纸铺满 */
+    #phone-screen {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    #phone-wallpaper-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      pointer-events: none;
+      z-index: 0;
+    }
+    #phone-screen-views {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    
+    /* Pulse glow effect */
+    @keyframes pulse-glow {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    .glow-active {
+      animation: pulse-glow 2s infinite ease-in-out;
+    }
+
+
+    #font-delete-confirm-modal:not(.hidden) { display: flex !important; }
+
+    /* ============================================================
+       全局 iOS 毛玻璃拟态美学（纯 CSS，不改 HTML/JS 骨架与业务）
+       保留：#phone-screen 外实体边框、#phone-wallpaper-bg 桌面壁纸
+       ============================================================ */
+
+    :root {
+      --ios-bg: #f2f2f7;
+      --ios-card: rgba(255, 255, 255, 0.85);
+      --ios-blur: blur(20px);
+      --ios-blue: #007aff;
+      --ios-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      --ios-border: 0.5px solid rgba(0, 0, 0, 0.05);
+    }
+
+    /* ---------- 任务 2：全局顶栏毛玻璃 ---------- */
+    /* QQ 主列表顶栏 #qq-home-header —— z-index 必须低于 #qq-chat-room，否则会挡住聊天室按钮 */
+    #qq-home-header,
+    #view-qq > div:has(#qq-header-title) {
+      background-color: rgba(255, 255, 255, 0.65) !important;
+      background-image: none !important;
+      backdrop-filter: var(--ios-blur) !important;
+      -webkit-backdrop-filter: var(--ios-blur) !important;
+      border-bottom: var(--ios-border) !important;
+      box-shadow: none !important;
+      color: #1c1c1e !important;
+      z-index: 10;
+      position: relative;
+    }
+    /* 聊天室全屏盖住首页，必须高于首页顶栏 */
+    #qq-chat-room {
+      z-index: 200 !important;
+    }
+    /* 聊天室打开时首页加号绝对不可点穿 */
+    #view-qq:has(#qq-chat-room:not(.hidden)) #qq-home-header,
+    #view-qq:has(#qq-chat-room:not(.hidden)) .btn-qq-add-friend {
+      pointer-events: none !important;
+    }
+    #qq-home-header #qq-header-title,
+    #qq-home-header span,
+    #qq-home-header i,
+    #qq-home-header svg,
+    #qq-home-header button,
+    #view-qq > div:has(#qq-header-title) #qq-header-title,
+    #view-qq > div:has(#qq-header-title) span,
+    #view-qq > div:has(#qq-header-title) i,
+    #view-qq > div:has(#qq-header-title) svg,
+    #view-qq > div:has(#qq-header-title) button {
+      color: #1c1c1e !important;
+    }
+    #qq-home-header button:hover,
+    #qq-home-header button:active,
+    #view-qq > div:has(#qq-header-title) button:hover,
+    #view-qq > div:has(#qq-header-title) button:active {
+      background: rgba(0, 0, 0, 0.06) !important;
+    }
+
+    /* QQ 聊天室顶栏 #qq-chat-header（位于 z-index:200 的房间内，高于首页顶栏） */
+    #qq-chat-header,
+    #qq-chat-room > div:has(#chat-header-name) {
+      background-color: rgba(255, 255, 255, 0.65) !important;
+      background-image: none !important;
+      backdrop-filter: var(--ios-blur) !important;
+      -webkit-backdrop-filter: var(--ios-blur) !important;
+      border-bottom: var(--ios-border) !important;
+      box-shadow: none !important;
+      color: #1c1c1e !important;
+      z-index: 10;
+      position: relative;
+      pointer-events: auto !important;
+    }
+    #qq-chat-header .btn-qq-voice-call,
+    #qq-chat-header .btn-qq-chat-setting {
+      pointer-events: auto !important;
+      position: relative;
+      z-index: 2;
+    }
+    #qq-chat-header #chat-header-name,
+    #qq-chat-header span,
+    #qq-chat-header i,
+    #qq-chat-header svg,
+    #qq-chat-header button,
+    #qq-chat-room > div:has(#chat-header-name) #chat-header-name,
+    #qq-chat-room > div:has(#chat-header-name) span,
+    #qq-chat-room > div:has(#chat-header-name) i,
+    #qq-chat-room > div:has(#chat-header-name) svg,
+    #qq-chat-room > div:has(#chat-header-name) button {
+      color: #1c1c1e !important;
+      opacity: 1 !important;
+    }
+    #qq-chat-header #chat-header-status,
+    #qq-chat-room > div:has(#chat-header-name) #chat-header-status {
+      color: #8e8e93 !important;
+    }
+    #qq-chat-header button:hover,
+    #qq-chat-header button:active,
+    #qq-chat-room > div:has(#chat-header-name) button:hover,
+    #qq-chat-room > div:has(#chat-header-name) button:active {
+      background: rgba(0, 0, 0, 0.06) !important;
+    }
+
+    /* 设置顶栏 */
+    #view-settings > div.bg-white,
+    #view-settings > .bg-white.border-b {
+      background-color: rgba(255, 255, 255, 0.65) !important;
+      backdrop-filter: var(--ios-blur) !important;
+      -webkit-backdrop-filter: var(--ios-blur) !important;
+      border-bottom: var(--ios-border) !important;
+      box-shadow: none !important;
+      z-index: 100;
+      position: relative;
+    }
+
+    /* 微博 / X / 淘宝 / 美团 / 晋江 / 支付宝 顶栏（各 view 第一个彩色 header 子节点） */
+    #view-weibo > div:first-child,
+    #view-x > div:first-child,
+    #view-taobao > div:first-child,
+    #view-meituan > div:first-child,
+    #view-jinjiang > div:first-child,
+    #view-alipay > div:first-child {
+      background-color: rgba(255, 255, 255, 0.65) !important;
+      background-image: none !important;
+      backdrop-filter: var(--ios-blur) !important;
+      -webkit-backdrop-filter: var(--ios-blur) !important;
+      border-bottom: var(--ios-border) !important;
+      box-shadow: none !important;
+      color: #1c1c1e !important;
+      z-index: 100;
+      position: relative;
+    }
+    #view-weibo > div:first-child *,
+    #view-x > div:first-child *,
+    #view-taobao > div:first-child *,
+    #view-meituan > div:first-child *,
+    #view-jinjiang > div:first-child *,
+    #view-alipay > div:first-child * {
+      color: #1c1c1e !important;
+    }
+    #view-x > div:first-child,
+    #view-x > div:first-child * {
+      /* X 深色页顶栏仍用浅色玻璃，文字加深 */
+      color: #1c1c1e !important;
+    }
+
+    /* 朋友圈顶栏（JS 注入，此处覆盖为玻璃） */
+    #qq-moments-nav {
+      background: rgba(255, 255, 255, 0.65) !important;
+      background-image: none !important;
+      backdrop-filter: var(--ios-blur) !important;
+      -webkit-backdrop-filter: var(--ios-blur) !important;
+      border-bottom: var(--ios-border) !important;
+      box-shadow: none !important;
+      z-index: 100 !important;
+    }
+    #qq-moments-nav .moments-nav-btn {
+      color: #1c1c1e !important;
+    }
+    #qq-moments-nav .moments-nav-btn:active {
+      background: rgba(0, 0, 0, 0.06) !important;
+    }
+
+    /* 世界书顶栏 */
+    #view-worldbook .wb-nav {
+      background-color: rgba(255, 255, 255, 0.65) !important;
+      backdrop-filter: var(--ios-blur) !important;
+      -webkit-backdrop-filter: var(--ios-blur) !important;
+      border-bottom: var(--ios-border) !important;
+      box-shadow: none !important;
+      z-index: 100 !important;
+    }
+
+    /* ---------- App 底层背景统一 ---------- */
+    #view-qq,
+    #view-settings,
+    #view-weibo,
+    #view-taobao,
+    #view-meituan,
+    #view-alipay,
+    #view-jinjiang,
+    #qq-moments-view,
+    #qq-moments-scroll {
+      background-color: var(--ios-bg) !important;
+      background: var(--ios-bg) !important;
+    }
+
+    /* ---------- 任务 3：卡片 / 列表去线化 + 圆角 14 ---------- */
+    /* 设置：分组区块 */
+    #view-settings .border.border-slate-100,
+    #view-settings .border.border-slate-200,
+    #settings-scroller .border.border-slate-100,
+    #settings-scroller .border.border-slate-200 {
+      border: none !important;
+      border-color: transparent !important;
+      border-radius: 14px !important;
+      background: var(--ios-card) !important;
+      box-shadow: var(--ios-shadow) !important;
+      overflow: hidden;
+    }
+    #settings-scroller .bg-white.rounded-2xl,
+    #settings-scroller .bg-white.rounded-xl {
+      background: var(--ios-card) !important;
+      border-radius: 14px !important;
+      box-shadow: var(--ios-shadow) !important;
+      border: none !important;
+    }
+    #settings-scroller input,
+    #settings-scroller select,
+    #settings-scroller textarea:not(#widget-css-music):not(#widget-css-clock) {
+      border: var(--ios-border) !important;
+      border-radius: 12px !important;
+      box-shadow: none !important;
+    }
+
+    /* QQ 列表行 / 分组卡 */
+    #view-qq .bg-white.rounded-2xl,
+    #view-qq .bg-white.rounded-xl,
+    #qq-tab-messages .bg-white,
+    #qq-tab-contacts .bg-white.rounded-2xl,
+    #qq-list-action-sheet .bg-white.rounded-t-2xl {
+      background: var(--ios-card) !important;
+      border-radius: 14px !important;
+      box-shadow: var(--ios-shadow) !important;
+      border: none !important;
+      border-color: transparent !important;
+    }
+    #view-qq .border.border-slate-100,
+    #view-qq .border-slate-100 {
+      border-color: rgba(0, 0, 0, 0.04) !important;
+    }
+    #view-qq .border.border-slate-100.rounded-2xl,
+    #view-qq [class*="border-slate-100"].rounded-2xl {
+      border: none !important;
+    }
+    /* 底栏 Tab：轻玻璃 */
+    #view-qq > div.bg-white.border-b.flex.justify-around,
+    #view-qq .order-last.bg-white {
+      background: rgba(255, 255, 255, 0.72) !important;
+      backdrop-filter: blur(16px) !important;
+      -webkit-backdrop-filter: blur(16px) !important;
+      border-top: var(--ios-border) !important;
+      border-bottom: none !important;
+      box-shadow: none !important;
+    }
+    #qq-contact-subtabs {
+      background: rgba(255, 255, 255, 0.72) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      border-bottom: var(--ios-border) !important;
+      box-shadow: none !important;
+    }
+
+    /* 朋友圈动态卡片 */
+    #qq-moments-feed {
+      background: transparent !important;
+      padding-left: 10px !important;
+      padding-right: 10px !important;
+    }
+    #qq-moments-feed .moments-item {
+      border: none !important;
+      border-bottom: none !important;
+      border-radius: 14px !important;
+      background: var(--ios-card) !important;
+      box-shadow: var(--ios-shadow) !important;
+      margin-bottom: 8px !important;
+    }
+
+    /* 世界书卡片（增强与全局变量一致） */
+    #view-worldbook .wb-card,
+    #view-worldbook .wb-acc-item,
+    #view-worldbook .wb-add-entry {
+      border: none !important;
+      border-radius: 14px !important;
+      background: #ffffff !important;
+      box-shadow: var(--ios-shadow) !important;
+    }
+    #view-worldbook {
+      background: var(--ios-bg) !important;
+    }
+
+    /* 通用：App 内白卡片微玻璃 */
+    #view-weibo .bg-white,
+    #view-taobao .bg-white,
+    #view-meituan .bg-white,
+    #view-alipay .bg-white,
+    #view-jinjiang .bg-white {
+      border-radius: 14px;
+      box-shadow: var(--ios-shadow);
+    }
+
+    /* 输入框去生硬黑边 */
+    #view-qq input,
+    #view-qq textarea,
+    #view-settings input,
+    #view-settings textarea:not(#widget-css-music):not(#widget-css-clock),
+    #view-settings select {
+      border-color: rgba(0, 0, 0, 0.06) !important;
+      outline: none;
+    }
+
+    /* 聊天输入条轻玻璃 */
+    #chat-input-row,
+    #emoji-panel,
+    #chat-quote-bar,
+    #chat-multi-bar {
+      background: rgba(255, 255, 255, 0.82) !important;
+      backdrop-filter: blur(16px) !important;
+      -webkit-backdrop-filter: blur(16px) !important;
+      border-top: var(--ios-border) !important;
+      box-shadow: none !important;
+    }
+
+    /* ---------- 任务 4：主页三小组件毛玻璃 ---------- */
+    /* 音乐小组件：顶行左侧大卡（含 Silver Lullaby 文案的 flex-1 卡） */
+    #view-homescreen > div.flex.gap-3.mb-\[30px\] > div.flex-1,
+    #view-homescreen > div.flex.gap-3 > div.flex-1.rounded-\[18px\],
+    #view-homescreen > div.flex.gap-3 > div.flex-1 {
+      background: rgba(255, 255, 255, 0.42) !important;
+      backdrop-filter: var(--ios-blur) !important;
+      -webkit-backdrop-filter: var(--ios-blur) !important;
+      border: var(--ios-border) !important;
+      box-shadow: var(--ios-shadow) !important;
+      border-radius: 18px !important;
+    }
+
+    /* 时钟小组件：含 #widget-time 的最近业务容器（避免选中整个 homescreen） */
+    #view-homescreen .mb-3.flex.flex-col.items-center > div.w-full,
+    #view-homescreen [class*="bg-[#1a1a1a]"][class*="rounded-[20px]"],
+    #view-homescreen [class*="bg-[#1a1a1a]"].w-full {
+      background: rgba(26, 26, 26, 0.48) !important;
+      backdrop-filter: var(--ios-blur) !important;
+      -webkit-backdrop-filter: var(--ios-blur) !important;
+      border: 0.5px solid rgba(255, 255, 255, 0.12) !important;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
+      border-radius: 20px !important;
+    }
+    /* 「Lovely Day」胶囊标签 */
+    #view-homescreen .mb-3.flex.flex-col.items-center > div.rounded-full,
+    #view-homescreen [class*="bg-[#1a1a1a]"].rounded-full {
+      background: rgba(26, 26, 26, 0.45) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      border: 0.5px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow: var(--ios-shadow) !important;
+    }
+
+    /* 相册小组件：右下大图卡 — 与左侧 4 图标垂直对齐，图片铺满不溢出 */
+    #view-homescreen div.min-h-\[72px\],
+    #view-homescreen [class*="min-h-[72px]"] {
+      background: rgba(255, 255, 255, 0.42) !important;
+      backdrop-filter: var(--ios-blur) !important;
+      -webkit-backdrop-filter: var(--ios-blur) !important;
+      border: var(--ios-border) !important;
+      box-shadow: var(--ios-shadow) !important;
+      border-radius: 16px !important;
+      overflow: hidden !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      box-sizing: border-box !important;
+      padding: 6px !important;
+      margin: 0 !important;
+      align-self: center !important;
+      min-height: 72px !important;
+      max-height: 100px !important;
+      height: 100% !important;
+    }
+    #view-homescreen div.min-h-\[72px\] > div,
+    #view-homescreen [class*="min-h-[72px]"] > div {
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      border-radius: 12px !important;
+      overflow: hidden !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      box-sizing: border-box !important;
+    }
+    #view-homescreen div.min-h-\[72px\] img,
+    #view-homescreen [class*="min-h-[72px]"] img {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      display: block !important;
+      border: none !important;
+      vertical-align: top !important;
+    }
+    /* 底部行：左图标 + 右相册 垂直居中对齐 */
+    #view-homescreen > div.flex.flex-row.items-center {
+      align-items: center !important;
+    }
+    #view-homescreen > div.flex.flex-row.items-center > div.flex-1 {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      align-self: stretch !important;
+      min-height: 0 !important;
+    }
+
+    /* 设置滚动区保证可见，防止白屏 */
+    #view-settings {
+      background: var(--ios-bg) !important;
+    }
+    #view-settings #settings-scroller {
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      position: relative !important;
+      z-index: 1 !important;
+    }
+    #settings-scroller > .bg-white,
+    #settings-scroller > div {
+      position: relative !important;
+      z-index: 1 !important;
+    }
+
+    /* 主页 App 图标：轻玻璃白底，仍透壁纸 */
+    #view-homescreen .app-icon-wrapper {
+      background: rgba(255, 255, 255, 0.55) !important;
+      backdrop-filter: blur(14px) !important;
+      -webkit-backdrop-filter: blur(14px) !important;
+      border: 0.5px solid rgba(255, 255, 255, 0.35) !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+    }
+
+    /* Modal 内容与 iOS 变量对齐（不改 DOM） */
+    .ios-modal-content {
+      background: var(--ios-card) !important;
+      backdrop-filter: var(--ios-blur) !important;
+      -webkit-backdrop-filter: var(--ios-blur) !important;
+      border: var(--ios-border) !important;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12) !important;
+      border-radius: 14px !important;
+    }
+
+    /* 防止顶栏 first-child 误伤 QQ 底栏（底栏有 order-last） */
+    #view-qq > div.order-last {
+      background: rgba(255, 255, 255, 0.72) !important;
+      backdrop-filter: blur(16px) !important;
+      -webkit-backdrop-filter: blur(16px) !important;
+      border-top: var(--ios-border) !important;
+      border-bottom: none !important;
+      box-shadow: none !important;
+      color: inherit !important;
+    }
+    #view-qq > div.order-last span,
+    #view-qq > div.order-last button {
+      color: inherit !important;
+    }
+
+

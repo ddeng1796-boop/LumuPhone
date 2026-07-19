@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumu 手机模拟器 - 酒馆/SillyTavern 独立扩展版</title>
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, ZCOOL KuaiLe (for handwriting), JetBrains Mono (for pixel/mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="bg-transparent text-slate-800 font-sans-inter min-h-screen flex items-center justify-center p-4">
+
+  <!-- Main Split Layout -->
+  <main class="w-full min-h-screen flex items-center justify-center overflow-hidden">
+    
+    <!-- Right Section: iPhone 5 Framework -->
+    <div class="flex-1 bg-transparent relative flex items-center justify-center p-4">
+      
+      <!-- iPhone 5 Body Container：不设固定 height，高度随内容自适应 -->
+      <div class="relative w-[300px] bg-[#f8f9fa] rounded-[40px] shadow-[0_0_0_2px_#e5e5e5,0_0_0_4px_#f4f4f4,0_20px_40px_rgba(0,0,0,0.15)] flex flex-col items-center p-2.5 box-content border border-slate-200">
+        
+        <!-- Phone Charm (Right Corner) -->
+        <div class="absolute -top-1 -right-3 z-[999] pointer-events-none phone-charm">
+          <div class="relative flex flex-col items-center">
+            <!-- String -->
+            <div class="w-[1.5px] h-8 bg-gradient-to-b from-slate-400 to-slate-200"></div>
+            <!-- Bead 1 -->
+            <div class="w-2.5 h-2.5 bg-rose-200 rounded-full shadow-sm -mt-0.5 z-10"></div>
+            <!-- Main Charm / 外框吊坠小组件（可用自定义 URL 替换） -->
+            <div id="phone-frame-widget" class="w-6 h-6 bg-white rounded-lg border border-slate-200 shadow-md flex items-center justify-center -mt-1 z-20 overflow-hidden">
+              <i data-lucide="star" class="w-3.5 h-3.5 text-yellow-400 fill-yellow-400"></i>
+            </div>
+            <!-- Tassel -->
+            <div class="w-2 h-4 bg-rose-100 rounded-b-md shadow-sm -mt-1 opacity-80"></div>
+          </div>
+        </div>
+
+        <!-- Top Camera/Speaker Area (iPhone 5 style) -->
+        <div class="w-full shrink-0 flex items-center justify-center gap-3 relative py-2">
+          <div class="w-2 h-2 rounded-full bg-slate-800 shadow-inner"></div>
+          <div class="w-[50px] h-1.5 rounded-full bg-slate-800 shadow-inner"></div>
+        </div>
+
+        <!-- Screen：给 absolute 子页面一个可撑开的可视高度；外壳本身不再写死 height -->
+        <div id="phone-screen" class="w-full aspect-[2/3] bg-black rounded shadow-inner relative overflow-hidden flex flex-col text-slate-800 transition-all font-sans-inter">
+          
+          <!-- Screen Layer: Background -->
+          <div id="phone-wallpaper-bg" class="absolute inset-0 bg-cover bg-center transition-all duration-300 pointer-events-none" style="background-image: url('https://images.unsplash.com/photo-1558591710-4b4a1ae0f04d?auto=format&fit=crop&q=80&w=600'); z-index: 0;"></div>
+          <div class="absolute inset-0 bg-black/5 pointer-events-none" style="z-index: 1;"></div>
+
+          <!-- SCREEN PAGES VIEWS -->
+          <div class="flex-1 flex flex-col overflow-hidden relative pt-2" style="z-index: 2;">
+            
+            <!-- VIEW 1: LOCKSCREEN -->
+            <div id="view-lockscreen" class="absolute inset-0 z-40 flex flex-col justify-between p-6 text-white text-center">
+              <div class="mt-8 space-y-1">
+                <div id="lockscreen-time" class="text-4xl font-light tracking-tight drop-shadow-md">12:00</div>
+                <div id="lockscreen-date" class="text-xs font-semibold tracking-wide opacity-90 drop-shadow-sm">7月18日 星期六</div>
+              </div>
+              
+              <!-- 锁屏通知卡片：默认隐藏，避免假数据 -->
+              <div id="lockscreen-notification" class="hidden bg-white/15 backdrop-blur-md rounded-2xl p-3 border border-white/10 text-left space-y-1 mt-auto mb-6 max-w-[280px] mx-auto scale-95 origin-bottom shadow-lg">
+                <div class="flex justify-between items-center text-[9px] opacity-75">
+                  <span class="flex items-center gap-1 font-bold"><i data-lucide="message-square" class="w-3 h-3"></i>QQ 聊天</span>
+                  <span></span>
+                </div>
+                <p class="text-[11px] font-extrabold text-white"></p>
+                <p class="text-[10px] opacity-90 truncate"></p>
+              </div>
+
+              <button onclick="unlockPhone()" class="w-full py-2.5 bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/10 rounded-2xl text-xs font-bold tracking-wide transition-all cursor-pointer glow-active shadow-md">
+                轻触屏幕解锁 Lumu
+              </button>
+            </div>
+
+            <!-- VIEW 2: HOMESCREEN — 增加顶部 padding 整体下移 -->
+            <div id="view-homescreen" class="absolute inset-0 z-30 hidden flex flex-col justify-start px-3 pt-[50px] pb-[36px] overflow-hidden no-scrollbar">
+              
+              <!-- Top: 音乐小组件 + 右侧 4 App -->
+              <div class="flex gap-3 mb-[30px] shrink-0 items-stretch">
+                <div class="flex-1 bg-white/90 backdrop-blur-md rounded-[18px] p-2 shadow-sm flex flex-col items-center justify-center relative shrink-0">
+                  <div class="w-10 h-10 rounded-full overflow-hidden mb-1 border-2 border-white shadow-sm">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80" class="w-full h-full object-cover">
+                  </div>
+                  <div class="flex items-center gap-2.5 text-slate-600 mb-0.5">
+                    <i data-lucide="skip-back" class="w-2.5 h-2.5 fill-current"></i>
+                    <i data-lucide="pause" class="w-2.5 h-2.5 fill-current"></i>
+                    <i data-lucide="skip-forward" class="w-2.5 h-2.5 fill-current"></i>
+                  </div>
+                  <div class="text-[8px] font-bold text-slate-800">Silver Lullaby</div>
+                  <div class="text-[6px] text-slate-400">U and me</div>
+                </div>
+                <div class="grid grid-cols-2 gap-x-2 gap-y-2 w-[100px] shrink-0 content-center justify-items-center" id="homescreen-top-apps">
+                  <div onclick="openApp('qq')" class="flex flex-col items-center gap-1 cursor-pointer" data-appid="qq">
+                    <div class="app-icon-wrapper w-10 h-10 bg-white/95 rounded-[14px] flex items-center justify-center shadow-sm relative">
+                      <i data-lucide="message-circle" class="w-5 h-5 text-slate-700"></i>
+                      <span id="badge-qq" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[7px] font-bold px-1 py-0.5 rounded-full border border-white min-w-[14px] text-center hidden">1</span>
+                    </div>
+                    <span class="app-name text-[8px] font-bold text-slate-800">QQ</span>
+                  </div>
+                  <div onclick="openApp('weibo')" class="flex flex-col items-center gap-1 cursor-pointer" data-appid="weibo">
+                    <div class="app-icon-wrapper w-10 h-10 bg-white/95 rounded-[14px] flex items-center justify-center shadow-sm">
+                      <i data-lucide="share-2" class="w-5 h-5 text-slate-700"></i>
+                    </div>
+                    <span class="app-name text-[8px] font-bold text-slate-800">微博</span>
+                  </div>
+                  <div onclick="openApp('x')" class="flex flex-col items-center gap-1 cursor-pointer" data-appid="x">
+                    <div class="app-icon-wrapper w-10 h-10 bg-white/95 rounded-[14px] flex items-center justify-center shadow-sm">
+                      <i data-lucide="at-sign" class="w-5 h-5 text-slate-700"></i>
+                    </div>
+                    <span class="app-name text-[8px] font-bold text-slate-800">X</span>
+                  </div>
+                  <div onclick="openApp('worldbook')" class="flex flex-col items-center gap-1 cursor-pointer" data-appid="worldbook">
+                    <div class="app-icon-wrapper w-10 h-10 bg-white/95 rounded-[14px] flex items-center justify-center shadow-sm">
+                      <i data-lucide="book-open" class="w-5 h-5 text-slate-700"></i>
+                    </div>
+                    <span class="app-name text-[8px] font-bold text-slate-800">世界书</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Middle: 时钟小组件（略缩小） -->
+              <div class="mb-3 flex flex-col items-center shrink-0 px-0.5">
+                <div class="bg-[#1a1a1a] text-white rounded-full px-3 py-0.5 text-[7px] flex items-center gap-1.5 mb-2 shadow-md">
+                  <i data-lucide="heart" class="w-2 h-2"></i>
+                  <span>Lovely Day</span>
+                  <i data-lucide="coffee" class="w-2 h-2"></i>
+                </div>
+                <div class="w-full bg-[#1a1a1a] rounded-[20px] px-2.5 py-2 flex items-center justify-between shadow-lg">
+                  <div class="w-9 h-9 rounded-full overflow-hidden border-2 border-white/20 shrink-0">
+                    <img id="widget-album-img" src="https://images.unsplash.com/photo-1533738363-b7f9aef128ce?w=150&auto=format&fit=crop&q=80" class="w-full h-full object-cover">
+                  </div>
+                  <div class="flex-1 flex flex-col items-center justify-center px-1.5 min-w-0">
+                    <span id="widget-time" class="text-xl font-serif font-bold tracking-wider text-white">23:50</span>
+                    <div class="w-full border-t border-white/20 border-dashed my-0.5"></div>
+                    <div class="text-[5px] text-slate-400 uppercase tracking-widest text-center leading-tight">* THE SEASON *</div>
+                  </div>
+                  <div class="w-8 h-8 bg-white rounded-full flex flex-col items-center justify-center text-slate-800 shrink-0">
+                    <span id="widget-month" class="text-[6px] font-serif italic leading-none">Jul</span>
+                    <span id="widget-day" class="text-xs font-serif font-bold leading-none">18</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom: 高度自适应，不拉满剩余空间 -->
+              <div class="flex flex-row items-center gap-3 shrink-0">
+                <div class="grid grid-cols-2 gap-x-3 gap-y-3 w-[100px] shrink-0 content-end justify-items-center" id="homescreen-bottom-apps">
+                  <div onclick="openApp('taobao')" class="flex flex-col items-center gap-1 cursor-pointer" data-appid="taobao">
+                    <div class="app-icon-wrapper w-10 h-10 bg-white/95 rounded-[14px] flex items-center justify-center shadow-sm">
+                      <i data-lucide="shopping-cart" class="w-5 h-5 text-slate-700"></i>
+                    </div>
+                    <span class="app-name text-[8px] font-bold text-slate-800">淘宝</span>
+                  </div>
+                  <div onclick="openApp('meituan')" class="flex flex-col items-center gap-1 cursor-pointer" data-appid="meituan">
+                    <div class="app-icon-wrapper w-10 h-10 bg-white/95 rounded-[14px] flex items-center justify-center shadow-sm">
+                      <i data-lucide="shopping-bag" class="w-5 h-5 text-slate-700"></i>
+                    </div>
+                    <span class="app-name text-[8px] font-bold text-slate-800">美团</span>
+                  </div>
+                  <div onclick="openApp('jinjiang')" class="flex flex-col items-center gap-1 cursor-pointer" data-appid="jinjiang">
+                    <div class="app-icon-wrapper w-10 h-10 bg-white/95 rounded-[14px] flex items-center justify-center shadow-sm">
+                      <i data-lucide="book-open" class="w-5 h-5 text-slate-700"></i>
+                    </div>
+                    <span class="app-name text-[8px] font-bold text-slate-800">晋江</span>
+                  </div>
+                  <div onclick="openApp('settings')" class="flex flex-col items-center gap-1 cursor-pointer" data-appid="settings">
+                    <div class="app-icon-wrapper w-10 h-10 bg-white/95 rounded-[14px] flex items-center justify-center shadow-sm">
+                      <i data-lucide="settings" class="w-5 h-5 text-slate-700"></i>
+                    </div>
+                    <span class="app-name text-[8px] font-bold text-slate-800">设置</span>
+                  </div>
+                </div>
+                <div class="flex-1 flex flex-col min-h-0 self-stretch justify-end">
+                  <div class="w-full min-h-[72px] max-h-[100px] flex-1 bg-white/90 backdrop-blur-md rounded-[14px] p-1.5 shadow-sm">
+                    <div class="w-full h-full rounded-lg overflow-hidden">
+                      <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=300&auto=format&fit=crop&q=80" class="w-full h-full object-cover">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Global iOS Style Modal Layer -->
+            <div id="ios-modal" class="ios-modal-overlay absolute inset-0 z-[100] bg-black/40 backdrop-blur-sm flex items-center justify-center p-6 pointer-events-none">
+              <div class="ios-modal-content w-full bg-white/90 backdrop-blur-md p-4 shadow-2xl flex flex-col gap-2" style="max-height:70%;overflow-y:auto;border-radius:12px;">
+                <div id="ios-modal-body"></div>
+              </div>
+            </div>
+            
+            <!-- Global iOS Style Toast Notification -->
+            <div id="ios-toast" class="ios-toast absolute top-8 inset-x-4 z-[110] bg-white/95 backdrop-blur-md rounded-xl p-3 shadow-lg border border-slate-100 flex items-center gap-3 pointer-events-none">
+              <i id="ios-toast-icon" data-lucide="info" class="w-5 h-5 text-slate-700"></i>
+              <span id="ios-toast-msg" class="text-[11px] font-bold text-slate-700"></span>
+            </div>
+
+            <!-- VIEW 3: QQ APPLICATION -->
+            <div id="view-qq" class="absolute inset-0 z-25 hidden bg-slate-50 flex flex-col overflow-hidden">
+              <!-- QQ Main Header（首页专用，与聊天室头栏彻底隔离） -->
+              <div id="qq-home-header" class="bg-[#12b7f5] text-white p-3 flex items-center justify-between shadow select-none">
+                <div class="flex items-center gap-1.5">
+                  <button onclick="goHome()" class="p-1 hover:bg-white/15 rounded-full transition-all hidden app-header-back-btn">
+                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                  </button>
+                  <span class="font-extrabold text-sm tracking-tight" id="qq-header-title">QQ 消息</span>
+                </div>
+                <button type="button" id="qq-home-add-btn" class="btn-qq-add-friend w-7 h-7 flex items-center justify-center rounded-full hover:bg-white/15 active:bg-white/25 transition-all" title="添加" aria-label="添加好友">
+                  <i data-lucide="plus" class="w-5 h-5 pointer-events-none"></i>
+                </button>
+              </div>
+
+              <!-- QQ Navigation Tabs -->
+              <div class="bg-white border-b border-slate-100 flex justify-around py-2 text-[10px] font-bold text-slate-500 shadow-sm select-none mt-auto order-last">
+                <button onclick="switchQqTab('messages')" id="qq-tab-btn-messages" class="text-[#12b7f5] flex flex-col items-center gap-1 transition-all">
+                  <i data-lucide="message-square" class="w-4 h-4"></i>
+                  <span>消息</span>
+                </button>
+                <button onclick="switchQqTab('contacts')" id="qq-tab-btn-contacts" class="hover:text-slate-700 flex flex-col items-center gap-1 transition-all">
+                  <i data-lucide="users" class="w-4 h-4"></i>
+                  <span>联系人</span>
+                </button>
+                <button onclick="switchQqTab('dynamic')" id="qq-tab-btn-dynamic" class="hover:text-slate-700 flex flex-col items-center gap-1 transition-all">
+                  <i data-lucide="compass" class="w-4 h-4"></i>
+                  <span>动态</span>
+                </button>
+                <button onclick="switchQqTab('theme')" id="qq-tab-btn-theme" class="hover:text-slate-700 flex flex-col items-center gap-1 transition-all">
+                  <i data-lucide="palette" class="w-4 h-4"></i>
+                  <span>美化</span>
+                </button>
+              </div>
+
+              <!-- 联系人二级 Tabs：好友 / 群聊 / 分组 -->
+              <div id="qq-contact-subtabs" class="hidden bg-white border-b border-slate-100 px-2 pt-1.5 pb-0 shrink-0">
+                <div class="flex items-center gap-0">
+                  <button type="button" id="qq-subtab-friends" onclick="switchQqContactSubTab('friends')" class="flex-1 py-2 text-[11px] font-extrabold text-[#12b7f5] border-b-2 border-[#12b7f5]">好友</button>
+                  <button type="button" id="qq-subtab-groups" onclick="switchQqContactSubTab('groups')" class="flex-1 py-2 text-[11px] font-bold text-slate-400 border-b-2 border-transparent">群聊</button>
+                  <button type="button" id="qq-subtab-categories" onclick="switchQqContactSubTab('categories')" class="flex-1 py-2 text-[11px] font-bold text-slate-400 border-b-2 border-transparent">分组</button>
+                </div>
+              </div>
+
+              <!-- QQ TAB CONTENT: MESSAGES & CONTACTS LIST -->
+              <div id="qq-chat-list-container" class="flex-1 overflow-y-auto p-2 space-y-1.5 bg-[#f5f6fa]">
+                <!-- Loaded dynamically by JS -->
+              </div>
+
+              <!-- 联系人/会话列表长按菜单 -->
+              <div id="qq-list-action-sheet" class="absolute inset-0 z-[75] hidden flex flex-col justify-end">
+                <div class="absolute inset-0 bg-black/40" onclick="closeQqListActionSheet()"></div>
+                <div class="relative bg-white rounded-t-2xl shadow-2xl p-3 pb-4 space-y-1.5 mx-0">
+                  <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-1"></div>
+                  <p id="qq-list-action-title" class="text-[10px] text-slate-400 text-center truncate px-2 mb-1 font-bold"></p>
+                  <button type="button" id="qq-list-action-pin-btn" onclick="qqListActionTogglePin()" class="w-full py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold rounded-xl text-[11px] flex items-center justify-center gap-1.5">
+                    <i data-lucide="pin" class="w-3.5 h-3.5"></i> <span id="qq-list-action-pin-label">置顶</span>
+                  </button>
+                  <button type="button" id="qq-list-action-delete-btn" onclick="qqListActionDelete()" class="w-full py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold rounded-xl text-[11px] flex items-center justify-center gap-1.5">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 删除
+                  </button>
+                  <button type="button" onclick="closeQqListActionSheet()" class="w-full py-2.5 bg-slate-100 text-slate-500 font-bold rounded-xl text-[11px] mt-1">取消</button>
+                </div>
+              </div>
+
+              <!-- QQ CHAT ROOM CONTAINER (Initially hidden) -->
+              <div id="qq-chat-room" class="absolute inset-0 bg-slate-100 flex flex-col z-50 hidden transition-all">
+                <!-- Chat header（聊天室专用，绝无加好友） -->
+                <div id="qq-chat-header" class="bg-[#12b7f5] text-white p-3 flex items-center justify-between shadow select-none shrink-0">
+                  <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                    <button type="button" onclick="closeChatRoom()" class="hidden app-header-back-btn p-1 hover:bg-white/15 rounded-full transition-all shrink-0" aria-hidden="true">
+                      <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                    </button>
+                    <img id="chat-header-avatar" src="" class="w-7 h-7 rounded-full border border-white/20 object-cover shrink-0">
+                    <div class="flex flex-col min-w-0">
+                      <span id="chat-header-name" class="font-extrabold text-xs truncate">QQ好友</span>
+                      <span id="chat-header-status" class="text-[7px] text-sky-100 opacity-90 leading-none truncate">在线</span>
+                    </div>
+                  </div>
+                  <div class="relative flex items-center gap-0.5 shrink-0">
+                    <button type="button" id="qq-chat-call-btn" class="btn-qq-voice-call p-1.5 hover:bg-white/15 rounded-full text-white/90" title="通话" aria-label="语音视频通话">
+                      <i data-lucide="phone" class="w-4.5 h-4.5 w-5 h-5 pointer-events-none"></i>
+                    </button>
+                    <!-- 通话下拉菜单 -->
+                    <div id="chat-call-dropdown" class="hidden absolute top-full right-0 mt-1 w-[132px] bg-white rounded-xl shadow-2xl border border-slate-100 overflow-hidden z-[80]">
+                      <button type="button" onclick="startChatCall('video')" class="w-full px-3 py-2.5 text-left text-[11px] font-bold text-slate-700 hover:bg-sky-50 flex items-center gap-2 active:bg-sky-100">
+                        <i data-lucide="video" class="w-3.5 h-3.5 text-[#12b7f5]"></i> 视频通话
+                      </button>
+                      <button type="button" onclick="startChatCall('voice')" class="w-full px-3 py-2.5 text-left text-[11px] font-bold text-slate-700 hover:bg-sky-50 flex items-center gap-2 border-t border-slate-50 active:bg-sky-100">
+                        <i data-lucide="phone" class="w-3.5 h-3.5 text-emerald-500"></i> 语音通话
+                      </button>
+                    </div>
+                    <button type="button" id="qq-chat-settings-btn" class="btn-qq-chat-setting p-1.5 hover:bg-white/15 rounded-full text-white/90" title="聊天设置" aria-label="聊天设置">
+                      <i data-lucide="settings" class="w-5 h-5 pointer-events-none"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 通话呼叫弹窗 -->
+                <div id="chat-call-modal" class="absolute inset-0 z-[85] hidden flex flex-col items-center justify-center">
+                  <div class="absolute inset-0 bg-gradient-to-b from-slate-900/90 via-slate-800/85 to-slate-900/90 backdrop-blur-sm" onclick="endChatCall()"></div>
+                  <div class="relative z-10 flex flex-col items-center px-6 w-full max-w-[240px]">
+                    <div class="relative mb-4">
+                      <div class="absolute inset-0 rounded-full bg-[#12b7f5]/30 animate-ping"></div>
+                      <img id="chat-call-avatar" src="" class="relative w-20 h-20 rounded-full object-cover border-4 border-white/30 shadow-xl bg-slate-700">
+                    </div>
+                    <p id="chat-call-name" class="text-white font-extrabold text-sm mb-1">好友</p>
+                    <p id="chat-call-type-label" class="text-sky-200/90 text-[11px] font-bold mb-1">视频通话</p>
+                    <p id="chat-call-status" class="text-white/60 text-[10px] mb-8">正在呼叫...</p>
+                    <div class="flex items-center gap-6">
+                      <button type="button" onclick="endChatCall()" class="flex flex-col items-center gap-1.5">
+                        <span class="w-12 h-12 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-lg active:scale-95 transition-transform">
+                          <i data-lucide="phone-off" class="w-5 h-5"></i>
+                        </span>
+                        <span class="text-[9px] text-white/80 font-bold">取消</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Chat history bubbles -->
+                <div id="chat-bubbles-scroll" class="flex-1 overflow-y-auto overflow-x-hidden p-2.5 space-y-2.5 bg-cover bg-center min-w-0" style="background-image: url('https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=600&auto=format&fit=crop&q=60');">
+                  <!-- Generated by JS -->
+                </div>
+
+                <!-- Typing indicator -->
+                <div id="chat-typing-indicator" class="px-4 py-1.5 bg-white/70 backdrop-blur-md text-[9px] text-[#12b7f5] font-bold hidden shrink-0 flex items-center gap-1">
+                  <span class="animate-bounce">●</span><span class="animate-bounce" style="animation-delay: 0.2s">●</span><span class="animate-bounce" style="animation-delay: 0.4s">●</span>
+                  <span id="chat-typing-text" class="ml-1">对方正在输入中...</span>
+                </div>
+
+                <!-- 表情包：网格 + 上传/删除；长按/多选删除 -->
+                <div id="emoji-panel" class="hidden bg-white border-t border-slate-100 p-2 shrink-0">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span id="emoji-panel-title" class="text-[9px] font-bold text-slate-500">表情包</span>
+                    <div class="flex items-center gap-0.5">
+                      <button type="button" id="emoji-delete-action-btn" onclick="confirmEmojiDelete()" class="hidden px-1.5 py-0.5 rounded-md bg-rose-500 text-white text-[8px] font-bold" title="删除所选">删除</button>
+                      <button type="button" id="emoji-delete-cancel-btn" onclick="exitEmojiDeleteMode()" class="hidden p-1 rounded-full bg-slate-50 text-slate-500 hover:bg-slate-100" title="取消">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button type="button" onclick="openEmojiUploadModal()" class="p-1 rounded-full bg-slate-50 text-slate-500 hover:bg-slate-100" title="上传表情">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button type="button" id="emoji-delete-toggle-btn" onclick="toggleEmojiDeleteMode()" class="p-1 rounded-full bg-slate-50 text-slate-500 hover:bg-rose-50 hover:text-rose-500" title="删除表情">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div id="emoji-grid" class="grid grid-cols-5 gap-1.5 max-h-28 overflow-y-auto no-scrollbar"></div>
+                </div>
+
+                <!-- 引用预览条 -->
+                <div id="chat-quote-bar" class="hidden bg-white border-t border-slate-100 px-2.5 py-1.5 shrink-0">
+                  <div class="flex items-start gap-2 bg-slate-50 border border-slate-100 rounded-xl px-2 py-1.5">
+                    <div class="w-0.5 self-stretch bg-[#12b7f5] rounded-full shrink-0"></div>
+                    <div class="flex-1 min-w-0">
+                      <p id="chat-quote-name" class="text-[8px] font-bold text-[#12b7f5] truncate">引用</p>
+                      <p id="chat-quote-text" class="text-[9px] text-slate-500 truncate leading-tight mt-0.5">...</p>
+                    </div>
+                    <button type="button" onclick="clearChatQuote()" class="p-0.5 text-slate-400 hover:text-slate-600 shrink-0" title="取消引用">
+                      <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 多选底部操作栏 -->
+                <div id="chat-multi-bar" class="hidden bg-white border-t border-slate-100 px-3 py-2 shrink-0 flex items-center justify-between gap-2">
+                  <button type="button" onclick="exitChatMultiSelect()" class="text-[10px] font-bold text-slate-500 px-2 py-1.5">取消</button>
+                  <span id="chat-multi-count" class="text-[9px] text-slate-400 font-bold">已选 0 条</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="batchForwardSelectedMessages()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-[9px] font-bold">合并转发</button>
+                    <button type="button" onclick="batchDeleteSelectedMessages()" class="px-2.5 py-1.5 rounded-xl bg-rose-500 text-white text-[9px] font-bold">批量删除</button>
+                  </div>
+                </div>
+
+                <!-- Chat input: 表情 | 输入 | 收回复 | 发送（固定一行） -->
+                <div id="chat-input-row" class="bg-white border-t border-slate-100 p-2 flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="toggleEmojiPanel()" class="p-1.5 text-slate-500 hover:bg-slate-100 rounded-full shrink-0" title="表情">
+                    <i data-lucide="smile" class="w-4 h-4"></i>
+                  </button>
+                  <input type="text" id="chat-input-field" onkeydown="handleChatInputKeyDown(event)" placeholder="发送消息..." class="flex-1 min-w-0 text-[11px] bg-slate-100 rounded-full px-3 py-1.5 border border-slate-200 focus:outline-none focus:border-[#12b7f5]">
+                  <button type="button" id="chat-receive-reply-btn" onclick="requestAiReply()" class="p-1.5 bg-emerald-500 text-white rounded-full transition-all shrink-0 flex items-center justify-center overflow-hidden" title="收到对方回复">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" id="chat-send-btn" onclick="sendChatMessageOnly()" class="p-1.5 bg-[#12b7f5] text-white rounded-full transition-all shrink-0" title="仅发送">
+                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+
+                <!-- 长按消息操作菜单（底部 Action Sheet） -->
+                <div id="chat-msg-action-sheet" class="absolute inset-0 z-[70] hidden flex flex-col justify-end">
+                  <div class="absolute inset-0 bg-black/40" onclick="closeChatMsgActionSheet()"></div>
+                  <div class="relative bg-white rounded-t-2xl shadow-2xl p-3 pb-4 space-y-1.5">
+                    <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-1"></div>
+                    <p id="chat-msg-action-preview" class="text-[9px] text-slate-400 text-center truncate px-2 mb-1"></p>
+                    <button type="button" onclick="chatMsgActionQuote()" class="w-full py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold rounded-xl text-[11px] flex items-center justify-center gap-1.5">
+                      <i data-lucide="reply" class="w-3.5 h-3.5"></i> 引用
+                    </button>
+                    <button type="button" onclick="chatMsgActionEdit()" class="w-full py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold rounded-xl text-[11px] flex items-center justify-center gap-1.5">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i> 编辑
+                    </button>
+                    <button type="button" onclick="chatMsgActionDelete()" class="w-full py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold rounded-xl text-[11px] flex items-center justify-center gap-1.5">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 删除
+                    </button>
+                    <button type="button" onclick="chatMsgActionMultiSelect()" class="w-full py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold rounded-xl text-[11px] flex items-center justify-center gap-1.5">
+                      <i data-lucide="check-square" class="w-3.5 h-3.5"></i> 多选
+                    </button>
+                    <button type="button" onclick="closeChatMsgActionSheet()" class="w-full py-2.5 bg-slate-100 text-slate-500 font-bold rounded-xl text-[11px] mt-1">取消</button>
+                  </div>
+                </div>
+
+                <!-- 隐藏文件选择：由上传弹窗统一触发 -->
+                <input type="file" id="emoji-file-upload" accept="image/*,.gif" class="hidden" onchange="handleEmojiFileUpload(event)">
+
+                <!-- 侧边栏：条目化聊天设置（无巨大头像） -->
+                <div id="chat-side-panel" class="absolute inset-y-0 right-0 w-[82%] max-w-[260px] bg-[#f2f2f7] shadow-2xl z-[60] translate-x-full transition-transform duration-300 flex flex-col">
+                  <div class="bg-white border-b border-slate-200/80 p-3 flex items-center justify-between shrink-0">
+                    <span class="font-extrabold text-xs text-slate-800">聊天设置</span>
+                    <button type="button" onclick="closeChatSidePanel()" class="p-1 rounded-full hover:bg-slate-100 text-slate-500">
+                      <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                  <div class="flex-1 overflow-y-auto p-3 space-y-3 no-scrollbar">
+                    <div class="bg-white rounded-xl overflow-hidden shadow-sm border border-slate-100 divide-y divide-slate-100">
+                      <button type="button" onclick="openChatProfileDetail()" class="w-full flex items-center gap-2.5 px-3 py-2.5 text-left active:bg-slate-50">
+                        <span class="w-7 h-7 rounded-lg bg-sky-50 text-[#12b7f5] flex items-center justify-center shrink-0"><i data-lucide="user" class="w-3.5 h-3.5"></i></span>
+                        <span class="flex-1 min-w-0">
+                          <span class="block text-[11px] font-bold text-slate-800">角色设置</span>
+                          <span class="block text-[8px] text-slate-400 mt-0.5">查看详细资料 / 人设</span>
+                        </span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+                      </button>
+                      <button type="button" onclick="triggerChatAvatarUpload()" class="w-full flex items-center gap-2.5 px-3 py-2.5 text-left active:bg-slate-50">
+                        <span class="w-7 h-7 rounded-lg bg-violet-50 text-violet-500 flex items-center justify-center shrink-0"><i data-lucide="image" class="w-3.5 h-3.5"></i></span>
+                        <span class="flex-1 min-w-0">
+                          <span class="block text-[11px] font-bold text-slate-800">更换头像</span>
+                          <span class="block text-[8px] text-slate-400 mt-0.5">上传本地图片</span>
+                        </span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+                      </button>
+                      <button type="button" onclick="triggerChatWallpaperUpload()" class="w-full flex items-center gap-2.5 px-3 py-2.5 text-left active:bg-slate-50">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-500 flex items-center justify-center shrink-0"><i data-lucide="image-plus" class="w-3.5 h-3.5"></i></span>
+                        <span class="flex-1 min-w-0">
+                          <span class="block text-[11px] font-bold text-slate-800">更换当前壁纸</span>
+                          <span class="block text-[8px] text-slate-400 mt-0.5">仅本聊天室背景</span>
+                        </span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+                      </button>
+                      <button type="button" onclick="openChatBubbleCssEditor()" class="w-full flex items-center gap-2.5 px-3 py-2.5 text-left active:bg-slate-50">
+                        <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-500 flex items-center justify-center shrink-0"><i data-lucide="message-square" class="w-3.5 h-3.5"></i></span>
+                        <span class="flex-1 min-w-0">
+                          <span class="block text-[11px] font-bold text-slate-800">更换角色对话框气泡</span>
+                          <span class="block text-[8px] text-slate-400 mt-0.5">自定义 CSS（先存字段）</span>
+                        </span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+                      </button>
+                    </div>
+                    <div class="bg-white rounded-xl overflow-hidden shadow-sm border border-slate-100 divide-y divide-slate-100">
+                      <button type="button" onclick="confirmClearChatHistory()" class="w-full flex items-center gap-2.5 px-3 py-2.5 text-left active:bg-slate-50">
+                        <span class="w-7 h-7 rounded-lg bg-orange-50 text-orange-500 flex items-center justify-center shrink-0"><i data-lucide="eraser" class="w-3.5 h-3.5"></i></span>
+                        <span class="flex-1 min-w-0">
+                          <span class="block text-[11px] font-bold text-slate-800">清空聊天记录</span>
+                          <span class="block text-[8px] text-slate-400 mt-0.5">删除本会话全部消息</span>
+                        </span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+                      </button>
+                      <button type="button" id="chat-setting-delete-friend-btn" onclick="confirmDeleteFriend()" class="w-full flex items-center gap-2.5 px-3 py-2.5 text-left active:bg-rose-50">
+                        <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center shrink-0"><i data-lucide="user-x" class="w-3.5 h-3.5"></i></span>
+                        <span class="flex-1 min-w-0">
+                          <span class="block text-[11px] font-bold text-rose-600">删除好友</span>
+                          <span class="block text-[8px] text-rose-400 mt-0.5">从列表彻底移除</span>
+                        </span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-rose-300 shrink-0"></i>
+                      </button>
+                    </div>
+                    <p id="chat-setting-context-hint" class="text-[8px] text-slate-400 text-center px-2 leading-relaxed"></p>
+                  </div>
+                  <input type="file" id="side-avatar-file" accept="image/*" class="hidden" onchange="handleChatAvatarUpload(event)">
+                  <input type="file" id="side-wp-file" accept="image/*" class="hidden" onchange="handleChatWallpaperUpload(event)">
+                </div>
+                <div id="chat-side-mask" onclick="closeChatSidePanel()" class="absolute inset-0 bg-black/30 z-[55] hidden"></div>
+              </div>
+
+            </div>
+
+            <!-- VIEW 4: WEIBO APPLICATION -->
+            <div id="view-weibo" class="absolute inset-0 z-20 hidden bg-[#F3F3F5] flex flex-col overflow-hidden">
+              <!-- Weibo Header -->
+              <div class="bg-[#DF4D26] text-white p-3 flex items-center justify-between shadow select-none">
+                <div class="flex items-center gap-1.5">
+                  <button onclick="goHome()" class="p-1 hover:bg-white/10 rounded-full transition-all hidden app-header-back-btn">
+                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                  </button>
+                  <h1 class="font-extrabold text-sm tracking-tight flex items-center gap-1.5">
+                    <i data-lucide="share-2" class="w-4 h-4 text-orange-200"></i>
+                    <span>微博 · 随时随地分享</span>
+                  </h1>
+                </div>
+                <span class="text-[8px] bg-white/20 px-2 py-0.5 rounded-full font-bold">精选版</span>
+              </div>
+
+              <!-- Scrollable Feed -->
+              <div class="flex-1 overflow-y-auto p-2 space-y-3 no-scrollbar" id="weibo-feed-container">
+                <!-- Add post card -->
+                <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm space-y-2">
+                  <div class="flex items-center gap-2">
+                    <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80" id="weibo-my-avatar" class="w-7 h-7 rounded-full object-cover">
+                    <span class="text-[10px] font-bold text-slate-500">快来分享你的新鲜事吧！</span>
+                  </div>
+                  <textarea id="weibo-post-textarea" placeholder="今天心情怎么样？..." class="w-full text-[10px] bg-slate-50 border border-slate-100 rounded-xl p-2 focus:outline-none focus:border-[#DF4D26] h-14 resize-none"></textarea>
+                  <div class="flex justify-between items-center pt-1 border-t border-slate-50">
+                    <span class="text-[8px] text-slate-400">#快乐冲浪</span>
+                    <button onclick="postWeiboMoment()" class="px-3 py-1 bg-[#DF4D26] hover:bg-[#c93f1d] text-white text-[9px] font-bold rounded-full transition-all">
+                      发布
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Feed list -->
+                <div id="weibo-list" class="space-y-3">
+                  <!-- Dynamically populated -->
+                </div>
+              </div>
+            </div>
+
+            <!-- VIEW 5: X TWITTER -->
+            <div id="view-x" class="absolute inset-0 z-20 hidden bg-[#0F1419] text-white flex flex-col overflow-hidden">
+              <div class="bg-[#0F1419] border-b border-[#2F3336] p-3 flex justify-between items-center select-none">
+                <div class="flex items-center gap-1.5">
+                  <button onclick="goHome()" class="p-1 hover:bg-white/10 rounded-full transition-all text-white hidden app-header-back-btn">
+                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                  </button>
+                  <span class="font-extrabold text-base">X</span>
+                </div>
+                <span class="text-[8px] bg-white/10 text-slate-300 font-bold px-2 py-0.5 rounded-full border border-white/5">极客推特</span>
+              </div>
+
+              <!-- Scrolling Tweets -->
+              <div class="flex-1 overflow-y-auto p-2.5 space-y-3 no-scrollbar" id="x-feed-container">
+                <!-- Post a tweet -->
+                <div class="bg-black border border-[#2F3336] rounded-2xl p-3 space-y-2">
+                  <textarea id="x-post-textarea" placeholder="有什么新代码？..." class="w-full text-[10px] bg-transparent border-none focus:ring-0 text-white resize-none h-12 placeholder-slate-500" style="outline: none;"></textarea>
+                  <div class="flex justify-between items-center pt-1 border-t border-[#2F3336]">
+                    <i data-lucide="image" class="w-4 h-4 text-[#1d9bf0]"></i>
+                    <button onclick="postXTweet()" class="px-3 py-1 bg-[#1d9bf0] hover:bg-[#1a8cd8] text-white text-[9px] font-bold rounded-full">
+                      Post
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Tweets list -->
+                <div id="x-list" class="space-y-3 text-slate-100">
+                  <!-- Dynamic tweets -->
+                </div>
+              </div>
+            </div>
+
+            <!-- VIEW 6: ALIPAY APPLICATION -->
+            <div id="view-alipay" class="absolute inset-0 z-40 hidden bg-[#F5F5FA] flex flex-col overflow-hidden">
+              <!-- Alipay Header -->
+              <div class="bg-[#108EE9] text-white pt-6 pb-4 px-4 flex flex-col gap-2 relative shadow-sm">
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="goHome()" class="p-1 hover:bg-white/15 rounded-full transition-all hidden app-header-back-btn">
+                      <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                    </button>
+                    <span class="font-extrabold text-xs tracking-tight">支付宝钱包</span>
+                  </div>
+                  <button onclick="alipayCheckIn()" class="px-3 py-1 bg-white/20 hover:bg-white/30 text-white border border-white/20 rounded-full text-[9px] font-bold transition-all flex items-center gap-1">
+                    <i data-lucide="refresh-cw" class="w-2.5 h-2.5"></i>
+                    <span>签到领钱</span>
+                  </button>
+                </div>
+
+                <div class="mt-1">
+                  <p class="text-[8px] opacity-80 uppercase tracking-wider">可用总余额 (元)</p>
+                  <p class="text-2xl font-black mt-0.5 tracking-tight" id="alipay-balance-text">¥100.00</p>
+                </div>
+              </div>
+
+              <!-- Options Grid -->
+              <div class="grid grid-cols-3 bg-white border-b border-slate-100 py-3 text-center select-none shadow-sm">
+                <div onclick="switchAlipayTab('wallet')" class="flex flex-col items-center gap-1 cursor-pointer">
+                  <i data-lucide="wallet" class="w-4.5 h-4.5 text-blue-500"></i>
+                  <span class="text-[9px] font-bold text-slate-600">钱包主页</span>
+                </div>
+                <div onclick="switchAlipayTab('transfer')" class="flex flex-col items-center gap-1 cursor-pointer">
+                  <i data-lucide="send" class="w-4.5 h-4.5 text-emerald-500"></i>
+                  <span class="text-[9px] font-bold text-slate-600">快速转账</span>
+                </div>
+                <div onclick="switchAlipayTab('log')" class="flex flex-col items-center gap-1 cursor-pointer">
+                  <i data-lucide="landmark" class="w-4.5 h-4.5 text-orange-500"></i>
+                  <span class="text-[9px] font-bold text-slate-600">账单记录</span>
+                </div>
+              </div>
+
+              <!-- Alipay Tab Content -->
+              <div class="flex-1 overflow-y-auto p-3" id="alipay-tab-content">
+                <!-- Populated by JS based on current tab selection -->
+              </div>
+            </div>
+
+            <!-- VIEW 7: TAOBAO APPLICATION -->
+            <div id="view-taobao" class="absolute inset-0 z-20 hidden bg-[#F8F8F8] flex flex-col overflow-hidden">
+              <div class="bg-gradient-to-r from-[#FF9000] to-[#FF5000] text-white pt-6 pb-4 px-4 shadow-sm flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <button onclick="goHome()" class="p-1 hover:bg-white/10 rounded-full transition-all hidden app-header-back-btn">
+                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                  </button>
+                  <div>
+                    <h1 class="font-extrabold text-xs tracking-tight flex items-center gap-1">
+                      <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
+                      <span>淘宝特惠好物</span>
+                    </h1>
+                    <p class="text-[8px] text-orange-100 mt-0.5" id="taobao-header-balance">当前可用余额: ¥100.00</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tabs -->
+              <div class="bg-white border-b border-slate-100 flex justify-around py-2.5 text-[9px] font-bold text-slate-500 select-none">
+                <button onclick="switchTaobaoTab('shop')" id="taobao-tab-btn-shop" class="text-orange-500 pb-0.5 border-b border-orange-500">每日特惠商店</button>
+                <button onclick="switchTaobaoTab('inventory')" id="taobao-tab-btn-inventory" class="hover:text-slate-700">我的背包物料</button>
+              </div>
+
+              <!-- Taobao Content -->
+              <div class="flex-1 overflow-y-auto p-2" id="taobao-tab-content">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+
+            <!-- VIEW 8: MEITUAN APPLICATION -->
+            <div id="view-meituan" class="absolute inset-0 z-20 hidden bg-[#F5F5F7] flex flex-col overflow-hidden">
+              <div class="bg-[#FFD000] text-black pt-6 pb-4 px-4 shadow-sm flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <button onclick="goHome()" class="p-1 hover:bg-black/10 rounded-full transition-all hidden app-header-back-btn">
+                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                  </button>
+                  <div>
+                    <h1 class="font-extrabold text-xs tracking-tight flex items-center gap-1">
+                      <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+                      <span>美团闪送茶饮</span>
+                    </h1>
+                    <p class="text-[8px] text-yellow-900 mt-0.5" id="meituan-header-balance">当前可用余额: ¥100.00</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex-1 overflow-y-auto p-3 space-y-4 no-scrollbar" id="meituan-food-list">
+                <!-- Dynamically populated by JS -->
+              </div>
+            </div>
+
+            <!-- VIEW 9: JINJIANG NOVELS -->
+            <div id="view-jinjiang" class="absolute inset-0 z-[999] hidden bg-white flex flex-col overflow-hidden w-full h-full">
+              <div class="bg-[#009E96] text-white pt-6 pb-4 px-4 shadow-sm flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <button onclick="goHome()" class="p-1 hover:bg-white/10 rounded-full transition-all hidden app-header-back-btn">
+                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                  </button>
+                  <h1 class="font-extrabold text-xs tracking-tight flex items-center gap-1">
+                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                    <span>晋江文学城</span>
+                  </h1>
+                </div>
+                <span class="text-[8px] bg-white/20 px-2 py-0.5 rounded-full border border-white/10">小说频道</span>
+              </div>
+
+              <!-- Shelf or Reader view -->
+              <div class="flex-1 overflow-y-auto p-3" id="jinjiang-container">
+                <!-- Dynamically toggled -->
+              </div>
+            </div>
+
+            <!-- VIEW 10: SETTINGS -->
+            <div id="view-settings" class="absolute inset-0 z-40 hidden bg-slate-50 flex flex-col overflow-hidden">
+              <!-- Settings Header -->
+              <div class="bg-white border-b border-slate-200 pt-6 pb-3 px-3 relative shadow-sm flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-1.5">
+                  <button onclick="goHome()" class="p-1 hover:bg-slate-100 rounded-full text-[#007AFF] hidden app-header-back-btn">
+                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                  </button>
+                  <span class="font-extrabold text-xs text-slate-800">Lumu 手机设置</span>
+                </div>
+              </div>
+
+              <!-- Main settings scroll menu -->
+              <div class="flex-1 overflow-y-auto p-3 space-y-4 no-scrollbar" id="settings-scroller">
+                <!-- Loaded dynamically -->
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Home 圆键：逐级返回 -->
+        <div class="w-full shrink-0 flex items-center justify-center relative py-2">
+          <button type="button" onclick="onPhysicalHomePress()" class="w-10 h-10 rounded-full border-2 border-[#d4d4d4] bg-gradient-to-b from-[#f9f9f9] to-[#e8e8e8] shadow-[inset_0_1px_3px_rgba(0,0,0,0.08)] flex items-center justify-center active:scale-95" title="Home">
+            <div class="w-3 h-3 rounded-[3px] border-2 border-[#c4c4c4]"></div>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- JavaScript application state and logic -->
+
+  <!-- 字体删除自定义确认弹窗（替代 window.confirm） -->
+  <div id="font-delete-confirm-modal" class="hidden" style="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;padding:24px;" onclick="if(event.target===this)closeFontDeleteConfirm()">
+    <div style="width:100%;max-width:280px;background:#fff;border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,0.2);padding:20px 18px 16px;display:flex;flex-direction:column;gap:16px;" onclick="event.stopPropagation()">
+      <p style="margin:0;text-align:center;font-size:14px;font-weight:700;color:#1e293b;line-height:1.5;">确定要删除该字体吗？</p>
+      <div style="display:flex;gap:10px;">
+        <button type="button" onclick="closeFontDeleteConfirm()" style="flex:1;padding:10px 0;border:none;border-radius:12px;background:#f1f5f9;color:#64748b;font-weight:700;font-size:13px;cursor:pointer;">取消</button>
+        <button type="button" onclick="confirmFontDelete()" style="flex:1;padding:10px 0;border:none;border-radius:12px;background:#f43f5e;color:#fff;font-weight:700;font-size:13px;cursor:pointer;">确定删除</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./main.js"></script>
+  <script src="./app_settings.js"></script>
+  <script src="./app_qq.js"></script>
+  <script src="./app_moments.js"></script>
+  <script src="./app_others.js"></script>
+  <script src="./app_worldbook.js"></script>
+  
+</body>
+</html>
